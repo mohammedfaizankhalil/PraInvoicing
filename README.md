@@ -32,3 +32,10 @@ Open the local URL printed in the terminal. The SQLite database (`pra_invoicing.
 ```powershell
 dotnet publish -c Release -r win-x64 --self-contained true -o ./publish
 ```
+
+## Credit Notes / Returns
+
+Synced sale invoices can be reversed from the invoice dashboard using **Reverse**.
+The application creates a linked credit note (`InvoiceType = 3`) with `RefUsin`
+pointing to the original sale USIN and submits it immediately through the active
+PRA client. Duplicate reversals for the same original invoice are blocked.

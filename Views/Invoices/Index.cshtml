@@ -64,7 +64,17 @@
                 <td><small>@item.Usin</small></td>
                 <td>@item.InvoiceDate.ToString("yyyy-MM-dd")</td>
                 <td>@item.CustomerName</td>
-                <td>@item.ServiceDescription</td>
+                <td>
+                    @if (item.InvoiceType == 3)
+                    {
+                        <span class="badge bg-secondary me-1">Credit Note</span>
+                    }
+                    @item.ServiceDescription
+                    @if (!string.IsNullOrEmpty(item.RefUsin))
+                    {
+                        <br /><small class="text-muted">Ref: @item.RefUsin</small>
+                    }
+                </td>
                 <td>@item.PaymentMode</td>
                 <td>Rs. @item.TotalAmount.ToString("N2")</td>
                 <td>
@@ -83,6 +93,14 @@
                 </td>
                 <td><code>@(item.PraInvoiceNumber ?? "-")</code></td>
                 <td class="d-flex gap-1">
+                    @if (item.Status == PraInvoicing.Web.Models.SyncStatus.Synced && item.InvoiceType == 1)
+                    {
+                        <form asp-action="Cancel" asp-route-id="@item.Id" method="post"
+                              onsubmit="return confirm('Create a Credit Note to reverse @item.Usin?');">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Reverse</button>
+                        </form>
+                    }
                     @if (item.Status != PraInvoicing.Web.Models.SyncStatus.Synced)
                     {
                         <form asp-action="Sync" asp-route-id="@item.Id" method="post">

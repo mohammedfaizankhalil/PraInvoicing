@@ -27,7 +27,8 @@ public class RealPraClient : IPraClient
             TotalSaleValue = invoice.BaseAmount,
             TotalTaxCharged = invoice.TaxAmount,
             PaymentMode = invoice.PaymentMode == "Card" ? 2 : 1,
-            InvoiceType = 1,
+            InvoiceType = invoice.InvoiceType,
+            RefUSIN = invoice.RefUsin ?? "",
             Items = new[]
             {
                 new

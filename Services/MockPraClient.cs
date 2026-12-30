@@ -18,7 +18,8 @@ public class MockPraClient : IPraClient
             TotalSaleValue = invoice.BaseAmount,
             TotalTaxCharged = invoice.TaxAmount,
             PaymentMode = invoice.PaymentMode,
-            InvoiceType = 1,
+            InvoiceType = invoice.InvoiceType,
+            RefUSIN = invoice.RefUsin ?? "",
             Items = new[]
             {
                 new

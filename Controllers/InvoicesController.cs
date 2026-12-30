@@ -132,6 +132,72 @@ public class InvoicesController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Cancel(int id)
+    {
+        var original = await _db.Invoices.FindAsync(id);
+        if (original == null) return NotFound();
+
+        if (original.Status != SyncStatus.Synced || original.InvoiceType == 3)
+        {
+            TempData["Error"] = "Only synced sale invoices can be reversed as a credit note.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        bool alreadyReversed = await _db.Invoices.AnyAsync(i =>
+            i.RefUsin == original.Usin && i.InvoiceType == 3);
+        if (alreadyReversed)
+        {
+            TempData["Error"] = $"Invoice {original.Usin} has already been reversed.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        var creditNote = new Invoice
+        {
+            Usin = $"CN-{DateTime.Now:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..4].ToUpper()}",
+            InvoiceDate = DateTime.Now,
+            CustomerName = original.CustomerName,
+            BuyerNtnOrCnic = original.BuyerNtnOrCnic,
+            ServiceDescription = $"RETURN: {original.ServiceDescription}",
+            PaymentMode = original.PaymentMode,
+            BaseAmount = original.BaseAmount,
+            TaxRatePercent = original.TaxRatePercent,
+            TaxAmount = original.TaxAmount,
+            TotalAmount = original.TotalAmount,
+            InvoiceType = 3,
+            RefUsin = original.Usin,
+            Status = SyncStatus.Pending
+        };
+
+        _db.Invoices.Add(creditNote);
+        await _db.SaveChangesAsync();
+
+        var settings = await _db.Settings.FirstAsync();
+        var result = await _praClient.SubmitInvoiceAsync(creditNote, settings);
+        creditNote.RawRequestJson = result.RawRequestJson;
+        creditNote.RawResponseJson = result.RawResponseJson;
+
+        if (result.Success)
+        {
+            creditNote.Status = SyncStatus.Synced;
+            creditNote.PraInvoiceNumber = result.PraInvoiceNumber;
+            creditNote.SyncedAt = DateTime.Now;
+            TempData["Success"] =
+                $"Credit Note {creditNote.Usin} synced for {original.Usin}. PRA #: {result.PraInvoiceNumber}";
+        }
+        else
+        {
+            creditNote.Status = SyncStatus.Failed;
+            creditNote.ErrorMessage = result.ErrorMessage;
+            TempData["Error"] =
+                $"Credit Note saved as Failed/Pending (will auto-retry): {result.ErrorMessage}";
+        }
+
+        await _db.SaveChangesAsync();
+        return RedirectToAction(nameof(Index));
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> ImportExcel(IFormFile excelFile)
     {
         if (excelFile == null || excelFile.Length == 0)

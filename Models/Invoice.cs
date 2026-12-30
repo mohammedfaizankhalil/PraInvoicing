@@ -33,6 +33,9 @@ public class Invoice
     public decimal TaxAmount { get; set; }
     public decimal TotalAmount { get; set; }
 
+    public int InvoiceType { get; set; } = 1;
+    public string? RefUsin { get; set; }
+
     public SyncStatus Status { get; set; } = SyncStatus.Pending;
     public string? PraInvoiceNumber { get; set; }
     public string? RawRequestJson { get; set; }
