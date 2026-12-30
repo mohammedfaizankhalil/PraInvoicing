@@ -1,0 +1,51 @@
+@model PraInvoicing.Web.Models.Invoice
+@{
+    ViewData["Title"] = "New Invoice";
+}
+
+<h2>Create New Invoice</h2>
+<hr />
+
+<form asp-action="Create" method="post" class="col-md-6">
+    @Html.AntiForgeryToken()
+    <div class="mb-3">
+        <label class="form-label">Customer Name</label>
+        <input asp-for="CustomerName" class="form-control" required />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Buyer NTN / CNIC (optional)</label>
+        <input asp-for="BuyerNtnOrCnic" class="form-control" />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Service Description</label>
+        <input asp-for="ServiceDescription" class="form-control" required />
+    </div>
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <label class="form-label">Base Amount (PKR)</label>
+            <input asp-for="BaseAmount" type="number" step="0.01" class="form-control" required />
+        </div>
+        <div class="col-md-6 mb-3">
+            <label class="form-label">Payment Mode</label>
+            <select asp-for="PaymentMode" class="form-select" id="paymentMode">
+                <option value="Cash">Cash</option>
+                <option value="Card">Card</option>
+                <option value="Bank Transfer">Bank Transfer</option>
+            </select>
+        </div>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Tax Rate (%)</label>
+        <input asp-for="TaxRatePercent" type="number" step="0.01" class="form-control" id="taxRate" required />
+    </div>
+    <button type="submit" class="btn btn-primary">Save as Pending</button>
+    <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+</form>
+
+<script>
+    const cashTax = @ViewBag.CashTax;
+    const cardTax = @ViewBag.CardTax;
+    document.getElementById('paymentMode').addEventListener('change', function () {
+        document.getElementById('taxRate').value = (this.value === 'Card') ? cardTax : cashTax;
+    });
+</script>

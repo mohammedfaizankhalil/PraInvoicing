@@ -1,0 +1,54 @@
+@model PraInvoicing.Web.Models.Invoice
+@{
+    var settings = (PraInvoicing.Web.Models.AppSettings)ViewBag.Settings;
+    ViewData["Title"] = $"Receipt - {Model.Usin}";
+}
+
+<div class="card mx-auto my-4 p-4" style="max-width: 420px;">
+    <div class="text-center mb-3">
+        <h4 class="mb-0">@settings.BusinessName</h4>
+        <small class="text-muted">@settings.Address</small><br />
+        <small>PNTN: @settings.Pntn | POS ID: @settings.PosId</small>
+    </div>
+
+    <hr />
+    <p class="mb-1"><strong>USIN:</strong> @Model.Usin</p>
+    <p class="mb-1"><strong>Date:</strong> @Model.InvoiceDate.ToString("yyyy-MM-dd HH:mm")</p>
+    <p class="mb-1"><strong>Customer:</strong> @Model.CustomerName</p>
+    @if (!string.IsNullOrEmpty(Model.BuyerNtnOrCnic))
+    {
+        <p class="mb-1"><strong>NTN/CNIC:</strong> @Model.BuyerNtnOrCnic</p>
+    }
+    <p class="mb-1"><strong>Payment:</strong> @Model.PaymentMode</p>
+
+    <hr />
+    <table class="table table-sm mb-2">
+        <tr>
+            <td>@Model.ServiceDescription</td>
+            <td class="text-end">Rs. @Model.BaseAmount.ToString("N2")</td>
+        </tr>
+        <tr>
+            <td>PST (@Model.TaxRatePercent%)</td>
+            <td class="text-end">Rs. @Model.TaxAmount.ToString("N2")</td>
+        </tr>
+        <tr class="fw-bold">
+            <td>Total</td>
+            <td class="text-end">Rs. @Model.TotalAmount.ToString("N2")</td>
+        </tr>
+    </table>
+
+    <hr />
+    <div class="text-center">
+        <p class="mb-1">
+            <strong>PRA Invoice #:</strong><br />
+            <code>@(Model.PraInvoiceNumber ?? "NOT SYNCED YET")</code>
+        </p>
+        <img src="@ViewBag.QrBase64" alt="PRA QR Code" style="width: 150px; height: 150px;" class="my-2" />
+        <p class="small text-muted mb-0">Verify this invoice via the PRA portal/app.</p>
+    </div>
+
+    <div class="d-print-none text-center mt-4">
+        <button onclick="window.print()" class="btn btn-primary btn-sm">Print / Save PDF</button>
+        <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Back to List</a>
+    </div>
+</div>
